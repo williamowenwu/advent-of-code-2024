@@ -49,8 +49,70 @@ def question_one(filepath: str):
                 continue
         print(f'Total Safe Levels: {count}')
 
-def question_two():
-    pass
+# optimized version with help from claude/chatGPT
+def question_one_optimized(filepath: str):
+    with open(filepath) as file:
+        count = 0
+        for line in file:
+            nums = [int(num) for num in line.split()]
+            # either upward or downard
+            direction = 1 if nums[1] - nums[0] > 0 else -1
+ 
+            # 1) [2 7]    7 - 2 = 5 ==> 5 * 1 = 5 (this works bc it stays within range, but its larger than 3) 
+            # 2) [5 4]    4 - 5 = -1 ==> -1 * -1 = 1 (this works bc it stays within range) 
+            # 3) [5 4 8]   8 - 4 = 4 ==> 4 * -1 = -4 (doesn't work, initially its going down so its -1 direction, but then then its increasing) 
+            is_safe = True
+            for i in range(1, len(nums)):
+                dist = (nums[i] - nums[i-1]) * direction
+                if dist < 1 or dist > 3: # outside the range
+                    is_safe = False
+                    break
+            
+            if is_safe:
+                count+=1
+        print(f'Total Safe Levels: {count}')
+
+"""
+The engineers are surprised by the low number of safe reports until they realize they forgot to tell you about the Problem Dampener.
+
+The Problem Dampener is a reactor-mounted module that lets the reactor safety systems tolerate a single bad level in what would otherwise be a safe report. It's like the bad level never happened!
+
+Now, the same rules apply as before, except if removing a single level from an unsafe report would make it safe, the report instead counts as safe.
+
+More of the above example's reports are now safe:
+
+    7 6 4 2 1: Safe without removing any level.
+    1 2 7 8 9: Unsafe regardless of which level is removed.
+    9 7 6 2 1: Unsafe regardless of which level is removed.
+    1 3 2 4 5: Safe by removing the second level, 3.
+    8 6 4 4 1: Safe by removing the third level, 4.
+    1 3 6 7 9: Safe without removing any level.
+
+Thanks to the Problem Dampener, 4 reports are actually safe!
+
+Update your analysis by handling situations where the Problem Dampener can remove a single level from unsafe reports. How many reports are now safe?
+"""
+def question_two(filepath: str):
+    with open(filepath) as file:
+        count = 0
+        for line in file:
+            nums = [int(num) for num in line.split()]
+            # either upward or downard
+            direction = 1 if nums[1] - nums[0] > 0 else -1
+ 
+            is_safe = 1
+            for i in range(1, len(nums)):
+                dist = (nums[i] - nums[i-1]) * direction
+                if is_safe < 0:
+                   break 
+                if not (1 < dist < 4): # outside the range
+                    is_safe-=1
+            
+            if is_safe >= 0:
+                count+=1
+        print(f'Total Safe Levels With Reactor: {count}')
 
 if __name__ == "__main__":
    question_one('input.txt') 
+   question_one_optimized('input.txt')
+   question_two('input.txt')
