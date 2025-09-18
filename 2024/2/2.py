@@ -64,10 +64,9 @@ def question_one_optimized(filepath: str):
             is_safe = True
             for i in range(1, len(nums)):
                 dist = (nums[i] - nums[i-1]) * direction
-                if dist < 1 or dist > 3: # outside the range
+                if not (1 <= dist <= 3): # outside the range
                     is_safe = False
                     break
-            
             if is_safe:
                 count+=1
         print(f'Total Safe Levels: {count}')
@@ -84,35 +83,75 @@ More of the above example's reports are now safe:
     7 6 4 2 1: Safe without removing any level.
     1 2 7 8 9: Unsafe regardless of which level is removed.
     9 7 6 2 1: Unsafe regardless of which level is removed.
-    1 3 2 4 5: Safe by removing the second level, 3.
-    8 6 4 4 1: Safe by removing the third level, 4.
+    1 3 2 4 5: Safe by removing the second level, 3. 2 -1 2 1 but why 3? w/o 3 it would be 1 2 4 5 and a diff of 1 2 1
+    8 6 4 4 1: Safe by removing the third level, 4. diff = [-2, -2, 0, -3] w/o = [-2, -2, -3]
     1 3 6 7 9: Safe without removing any level.
-
+    
 Thanks to the Problem Dampener, 4 reports are actually safe!
 
 Update your analysis by handling situations where the Problem Dampener can remove a single level from unsafe reports. How many reports are now safe?
 """
-def question_two(filepath: str):
+
+# 10 1 2 3 4
+# -9 1 1 1
+
+def question_two(filepath: str, allowed_levels = 0):
     with open(filepath) as file:
         count = 0
         for line in file:
             nums = [int(num) for num in line.split()]
-            # either upward or downard
-            direction = 1 if nums[1] - nums[0] > 0 else -1
- 
-            is_safe = 1
-            for i in range(1, len(nums)):
-                dist = (nums[i] - nums[i-1]) * direction
-                if is_safe < 0:
-                   break 
-                if not (1 < dist < 4): # outside the range
-                    is_safe-=1
             
-            if is_safe >= 0:
+            neg_count = pos_count = 0
+            budget = allowed_levels
+            for i in range(1, len(nums)):
+                dist = (nums[i] - nums[i-1])
+                if dist < 0:
+                    neg_count += 1
+                    if neg_count >= len(nums) - 1 - budget:
+                        break
+                elif dist > 0:
+                    pos_count += 1
+                    if pos_count >= len(nums) - 1 - budget:
+                        break
+                else:
+                    budget -= 1
+                    if budget < 0:
+                        break
+                    continue
+                 
+                if not (1 <= abs(dist) <= 4): # outside the range
+                    budget -= 1
+                    continue
+            
+            if budget >= 0:
                 count+=1
         print(f'Total Safe Levels With Reactor: {count}')
+    # Why am i struggling? because if you have something like 10 1 2 3 4, the direction which is set at the beginning, btwn 1-0 is wrong
+
+def question_two_optimized(filepath: str): 
+    with open(filepath) as file:
+        count = 0
+        for line in file:
+            nums = [int(num) for num in line.split()]
+            
+            for i in range(len(nums)):
+                copy = [num for j, num in enumerate(nums) if i != j]
+                # either upward or downard
+                direction = 1 if copy[1] - copy[0] > 0 else -1
+
+                is_safe = True
+                for i in range(1, len(copy)):
+                    dist = (copy[i] - copy[i-1]) * direction
+                    if not (1 <= dist <= 3): # outside the range
+                        is_safe = False
+                        break
+                
+                if is_safe:
+                    count+=1
+                    break
+        print(f'Total Safe Levels: {count}')
 
 if __name__ == "__main__":
    question_one('input.txt') 
    question_one_optimized('input.txt')
-   question_two('input.txt')
+   question_two_optimized('input.txt')
